@@ -62,16 +62,16 @@ Make two changes:
 
 1. Find `camera_auto_detect` near the top and set it to `0`:
 
-```ini
-camera_auto_detect=0
-```
+   ```ini
+   camera_auto_detect=0
+   ```
 
 2. Add `dtoverlay=imx585` under the `[all]` section at the bottom of the file:
 
-```ini
-[all]
-dtoverlay=imx585
-```
+   ```ini
+   [all]
+   dtoverlay=imx585
+   ```
 
 *If camera is connected to cam0 port, use `dtoverlay=imx585,cam0` instead. See [cam0](#cam0).*
 
@@ -91,7 +91,7 @@ rpicam-hello --list-cameras
 
 Expected output (varies by link frequency and lane configuration):
 
-```
+```text
 Available cameras
 -----------------
 0 : imx585 [3840x2160 12-bit RGGB] (/base/axi/pcie@1000120000/rp1/i2c@80000/imx585@1a)
@@ -117,7 +117,7 @@ rpicam-still -o test.jpg
 `imx585` overlay supports comma-separated options to override defaults:
 
 | option | description | default |
-|--------|-------------|---------|
+| --- | --- | --- |
 | [`cam0`](#cam0) | Use cam0 port instead of cam1 | cam1 |
 | [`4lane`](#4lane) | Use 4-lane MIPI CSI-2 (if wired) | 2 lanes |
 | [`mono`](#mono) | Enable mono sensor variant | off |
@@ -174,7 +174,7 @@ dtoverlay=imx585,link-frequency=594000000
 ```
 
 | Frequency (Hz) | Mbps/lane | Max FPS @ 4K 12-bit 4-lane | Max FPS @ 4K 12-bit 2-lane | Max FPS @ 4K 10-bit 4-lane | Max FPS @ 4K Clear HDR 4-lane | Max FPS @ 4K Clear HDR 2-lane |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | 297000000 | 594 | 20.8 fps | 10.4 fps | 25.0 fps | 20.8 fps | 10.4 fps |
 | 360000000 | 720 | 25.0 fps | 12.5 fps | 30.0 fps | 25.0 fps | 12.5 fps |
 | 445500000 | 891 | 30.0 fps | 15.0 fps | 30.0 fps | 30.0 fps | 15.0 fps |
@@ -196,7 +196,7 @@ dtoverlay=imx585,link-frequency=594000000
 IMX585 supports three sync modes for multi-camera setups:
 
 | Mode | Description |
-|---|---|
+| --- | --- |
 | `internal-leader` (default) | Sensor runs from its own internal clock and outputs both `XVS` (vertical sync) and `XHS` (horizontal sync). Other cameras can lock onto these signals. |
 | `internal-follower` | Sensor still uses its own clock, but takes in an external `XVS` signal. It aligns vertical sync to this input by adding or subtracting a horizontal sync pulse. |
 | `external` | Sensor clock and timing are fully driven by external `XVS` and `XHS` signals. Both syncs are inputs, no outputs are generated. |
@@ -244,7 +244,7 @@ rpicam-hello --list-cameras --hdr
 
 Expected output (varies by link frequency and lane configuration):
 
-```
+```text
 Available cameras
 -----------------
 0 : imx585 [3840x2160 12-bit RGGB] (/base/axi/pcie@1000120000/rp1/i2c@80000/imx585@1a)
