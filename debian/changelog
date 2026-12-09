@@ -1,3 +1,15 @@
+imx585-rpi-dkms (0.3.2-1) unstable; urgency=medium
+
+  * Apply requested exposure from first frame after stream start. Idle
+    sensor kept default exposure limit, so rpicam-still --immediate
+    captured shorter exposure than requested.
+  * Recalculate exposure limits on mode change. Exposure stayed capped
+    near half a frame after switching modes, for example preview to
+    still.
+  * Apply supply start-up delay on cam0 port.
+
+ -- Danius Kalvaitis <danius@kurokesu.com>  Wed, 09 Dec 2026 14:07:02 +0200
+
 imx585-rpi-dkms (0.3.1-1) unstable; urgency=medium
 
   * Bind sensor by kurokesu,imx585-csi compatible. In-tree Starvis 2
