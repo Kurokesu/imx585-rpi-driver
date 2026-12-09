@@ -341,7 +341,6 @@ sudo find /usr/local -depth \( -name '*libcamera*' -o -name '*rpicam*' -o -name 
 
 Cleanup complete. Continue with [install steps](#install).
 
-## Special thanks
+## Credits
 
-- [Will Whang](https://github.com/will127534) for the original IMX585 driver ([imx585-v4l2-driver](https://github.com/will127534/imx585-v4l2-driver)).
-- Soho Enterprises for additional register information (passed through from Will's repo).
+- [Will Whang](https://github.com/will127534) for [original IMX585 driver](https://github.com/will127534/imx585-v4l2-driver)
