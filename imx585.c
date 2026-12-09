@@ -1071,6 +1071,13 @@ static int imx585_set_ctrl(struct v4l2_ctrl *ctrl)
 	case V4L2_CID_IMX585_HDR_GAIN:
 		imx585_update_gain_limits(imx585);
 		break;
+	case V4L2_CID_VBLANK: {
+		const u32 rows = imx585_row_lines(imx585);
+
+		imx585->vmax = ((mode->height + ctrl->val) * rows) & ~1U;
+		imx585_adjust_exposure_range(imx585);
+		break;
+	}
 	default:
 		break;
 	}
@@ -1117,10 +1124,6 @@ static int imx585_set_ctrl(struct v4l2_ctrl *ctrl)
 		break;
 	case V4L2_CID_VBLANK: {
 		int ret_hold;
-		const u32 rows = imx585_row_lines(imx585);
-
-		imx585->vmax = ((mode->height + ctrl->val) * rows) & ~1U;
-		imx585_adjust_exposure_range(imx585);
 
 		dev_dbg(imx585->clientdev, "VBLANK=%u -> VMAX=%u\n", ctrl->val,
 			imx585->vmax);
