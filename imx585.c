@@ -909,6 +909,16 @@ static u32 imx585_exposure_to_shr(struct imx585 *imx585, u32 exposure)
 	return round_down(shr, imx585->clear_hdr ? 4 : 2);
 }
 
+static void imx585_adjust_exposure_range(struct imx585 *imx585)
+{
+	u32 shr_min = imx585->clear_hdr ? IMX585_SHR_MIN_HDR : IMX585_SHR_MIN;
+	u32 exposure_max = (imx585->vmax - shr_min) / imx585_row_lines(imx585);
+	u32 exposure_def = min_t(u32, imx585->exposure->val, exposure_max);
+
+	__v4l2_ctrl_modify_range(imx585->exposure, IMX585_EXP_MIN, exposure_max,
+				 1, exposure_def);
+}
+
 /* Recompute per-mode timing limits (HMAX/VMAX) from link/lanes/HDR */
 static void imx585_update_hmax(struct imx585 *imx585)
 {
@@ -992,9 +1002,7 @@ static void imx585_set_framing_limits(struct imx585 *imx585,
 				 min_vblank);
 	__v4l2_ctrl_s_ctrl(imx585->vblank, min_vblank);
 
-	__v4l2_ctrl_modify_range(imx585->exposure, IMX585_EXP_MIN,
-				 (imx585->vmax - IMX585_SHR_MIN_HDR) / rows, 1,
-				 IMX585_EXP_DEFAULT);
+	imx585_adjust_exposure_range(imx585);
 
 	dev_dbg(imx585->clientdev, "Framing: VMAX=%u HMAX=%u pixel_rate=%llu\n",
 		imx585->vmax, imx585->hmax, pixel_rate);
@@ -1108,16 +1116,11 @@ static int imx585_set_ctrl(struct v4l2_ctrl *ctrl)
 					    "Gain write failed (%d)\n", ret);
 		break;
 	case V4L2_CID_VBLANK: {
-		u32 exposure = imx585->exposure->val;
-		const u32 rows = imx585_row_lines(imx585);
-		const u32 min_shr = imx585->clear_hdr ? IMX585_SHR_MIN_HDR :
-							IMX585_SHR_MIN;
-		u32 max_exposure;
 		int ret_hold;
+		const u32 rows = imx585_row_lines(imx585);
 
 		imx585->vmax = ((mode->height + ctrl->val) * rows) & ~1U;
-		max_exposure = (imx585->vmax - min_shr) / rows;
-		exposure = clamp_t(u32, exposure, IMX585_EXP_MIN, max_exposure);
+		imx585_adjust_exposure_range(imx585);
 
 		dev_dbg(imx585->clientdev, "VBLANK=%u -> VMAX=%u\n", ctrl->val,
 			imx585->vmax);
@@ -1126,7 +1129,8 @@ static int imx585_set_ctrl(struct v4l2_ctrl *ctrl)
 		cci_write(imx585->regmap, IMX585_REG_REGHOLD, 1, &ret);
 		cci_write(imx585->regmap, IMX585_REG_VMAX, imx585->vmax, &ret);
 		cci_write(imx585->regmap, IMX585_REG_SHR,
-			  imx585_exposure_to_shr(imx585, exposure), &ret);
+			  imx585_exposure_to_shr(imx585, imx585->exposure->val),
+			  &ret);
 		/* Release hold even after error, report its own failure */
 		ret_hold =
 			cci_write(imx585->regmap, IMX585_REG_REGHOLD, 0, NULL);
@@ -1135,9 +1139,6 @@ static int imx585_set_ctrl(struct v4l2_ctrl *ctrl)
 		if (ret)
 			dev_err_ratelimited(imx585->clientdev,
 					    "VMAX write failed (%d)\n", ret);
-
-		__v4l2_ctrl_modify_range(imx585->exposure, IMX585_EXP_MIN,
-					 max_exposure, 1, exposure);
 		break;
 	}
 	case V4L2_CID_HBLANK: {
