@@ -1,0 +1,47 @@
+name: Bug report
+description: File a bug report
+labels: ["bug"]
+body:
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      description: Output of `cat /proc/device-tree/model; echo`
+    validations:
+      required: true
+  - type: input
+    id: kernel
+    attributes:
+      label: Kernel
+      description: Output of `uname -r`
+    validations:
+      required: true
+  - type: input
+    id: driver
+    attributes:
+      label: Driver version
+      description: Output of `modinfo -F version imx585`
+    validations:
+      required: true
+  - type: textarea
+    id: userspace
+    attributes:
+      label: libcamera and rpicam-apps
+      description: Output of `rpicam-hello --version`
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: overlay
+    attributes:
+      label: Overlay line
+      description: Full camera `dtoverlay` line from `/boot/firmware/config.txt`
+      placeholder: dtoverlay=imx585
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+    validations:
+      required: true
