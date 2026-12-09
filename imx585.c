@@ -1613,11 +1613,10 @@ static int imx585_set_pad_format(struct v4l2_subdev *sd,
 	imx585_reset_colorspace(&fmt->format);
 
 	format = v4l2_subdev_state_get_format(sd_state, fmt->pad);
+	*format = fmt->format;
 
 	if (fmt->which == V4L2_SUBDEV_FORMAT_ACTIVE)
 		imx585_set_framing_limits(imx585, mode);
-
-	*format = fmt->format;
 
 	/*
 	 * Sync per-mode crop into the subdev state, otherwise it stays at what
