@@ -1082,8 +1082,11 @@ static int imx585_set_ctrl(struct v4l2_ctrl *ctrl)
 		break;
 	}
 
-	/* Apply control only when powered (runtime active). */
-	if (!pm_runtime_get_if_active(imx585->clientdev))
+	/*
+	 * Only apply control values when device is powered on (RPM ACTIVE)
+	 * and streaming (usage count != 0)
+	 */
+	if (!pm_runtime_get_if_in_use(imx585->clientdev))
 		return 0;
 
 	switch (ctrl->id) {
